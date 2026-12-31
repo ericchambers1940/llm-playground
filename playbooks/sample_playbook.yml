@@ -1,0 +1,43 @@
+# ...existing code...
+- name: Bad practice playbook
+  hosts: all
+  become: true
+  vars:
+    admin_user: "admin"
+    admin_pass: "password123"   # Hard‑coded password
+    install_packages:
+      - nginx
+      - mysql-server
+  tasks:
+    - name: Install packages
+      apt:
+        name: "{{ install_packages }}"
+        state: present
+    - name: Create user with password
+      user:
+        name: "{{ admin_user }}"
+        password: "{{ admin_pass | password_hash('sha512') }}"
+      # Note: No vault, secrets are plain text
+    - name: Open firewall port
+      command: "ufw allow 22"   # Using command module
+    - name: Restart services
+      service:
+        name: "{{ item }}"
+        state: restarted
+      loop:
+        - nginx
+        - mysql
+    - name: Update all packages insecurely
+      shell: "apt-get update && apt-get upgrade -y"
+    - name: Debug host facts
+      debug:
+        var: ansible_facts
+    - name: Copy over config with no owner
+      copy:
+        src: /tmp/nginx.conf
+        dest: /etc/nginx/nginx.conf
+    - name: Run arbitrary shell script
+      shell: /tmp/evil.sh
+      # This is insecure
+  # No handlers, no roles, no tags, no documentation
+# ...existing code...
