@@ -2,14 +2,6 @@
 pipeline {
     agent any
 
-    environment {
-        // Use Docker Desktop's host gateway to reach Ollama running on the host
-        /* These are hardcoded in the review_ansible.py script for now
-        OLLAMA_URL = 'http://host.docker.internal:11434'
-        MODEL_NAME = 'qwen2.5-coder:7b'
-        */
-    }
-
     stages {
         stage('Check Ollama Connection') {
             steps {
