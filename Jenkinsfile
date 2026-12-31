@@ -5,6 +5,7 @@ pipeline {
     environment {
         // Use Docker Desktop's host gateway to reach Ollama running on the host
         OLLAMA_URL = 'http://host.docker.internal:11434'
+        MODEL_NAME = 'qwen2.5-coder:7b'        
     }
 
     stages {
@@ -17,9 +18,32 @@ pipeline {
 
         stage('AI Playbook Review') {
             steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    sh "python3 scripts/review_ansible.py playbooks/sample_playbook.yml"
-                }
+                sh '''
+                    # Build the JSON payload using jq
+                    jq -cn \
+                      --arg model "$MODEL_NAME" \
+                      --rawfile playbook playbooks/sample_playbook.yml \
+                      '{
+                        "model": $model,
+                        "stream": false,
+                        "options": { "temperature": 0.1, "num_ctx": 8192 },
+                        "messages": [
+                          {
+                            "role": "system",
+                            "content": "You are a senior DevOps engineer. Review the provided Ansible playbook for idempotency, hardcoded secrets, blast radius, and deprecated modules. Be concise."
+                          },
+                          {
+                            "role": "user",
+                            "content": $playbook
+                          }
+                        ]
+                      }' > payload.json
+        
+                    # Call Ollama /api/chat
+                    curl -s -X POST "$OLLAMA_URL/api/chat" \
+                      -H "Content-Type: application/json" \
+                      -d @payload.json | jq -r '.message.content'
+                '''
             }
         }
     }
