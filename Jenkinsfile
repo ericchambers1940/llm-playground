@@ -10,7 +10,7 @@ pipeline {
     stages {
         stage('Check Ollama Connection') {
             steps {
-                sh 'curl -s http://docker.internal'
+                sh 'curl http://docker.internal'
             }
         }
 

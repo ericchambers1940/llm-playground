@@ -1,4 +1,4 @@
-# ...existing code...
+# This is not an actually used playbook btw - we don't run this anywhere heh
 - name: Bad practice playbook
   hosts: all
   become: true
