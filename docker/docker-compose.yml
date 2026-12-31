@@ -1,6 +1,6 @@
 services:
   jenkins:
-    image: jenkins/jenkins:lts
+    image: my-jenkins-jq:lts
     container_name: jenkins-ollama
     restart: unless-stopped
     ports:
