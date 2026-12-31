@@ -16,16 +16,25 @@ pipeline {
             }
         }
 
+        stage('Load Playbook') {
+            steps {
+                script {
+                    // Read the playbook as plain text and expose it via an env var
+                    env.PLAYBOOK_FILE = readFile('playbooks/sample_playbook.yml')
+                }
+            }
+        }
+
         stage('Run LLM Inference') {
             steps {
                 script {
                     def response = sh(
                         script: """
-                            curl -s -X POST ${OLLAMA_URL} \
+                            curl -s -X POST "${OLLAMA_URL}/api/chat" \
                             -H "Content-Type: application/json" \
                             -d '{
                                 "model": "${MODEL_NAME}",
-                                "prompt": "Review this Ansible task for idempotency: - shell: echo hello > /tmp/test.txt",
+                                "prompt": "Review this Ansible playbook for idempotency and provide feedback: ${PLAYBOOK_FILE}",
                                 "stream": false
                             }'
                         """,
