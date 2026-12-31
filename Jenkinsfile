@@ -10,12 +10,6 @@ pipeline {
 
     stages {
 
-        stage('CleanWS') {
-            steps {
-                cleanWs()
-            }
-        }
-
         stage('Check Ollama Connection') {
             steps {
                 // Verify Ollama API is reachable and returns the model list
