@@ -3,14 +3,16 @@ pipeline {
     agent any
 
     environment {
-        OLLAMA_URL = 'http://docker.internal'
+        // Use Docker Desktop's host gateway to reach Ollama running on the host
+        OLLAMA_URL = 'http://host.docker.internal:11434'
         MODEL_NAME = 'qwen2.5-coder:7b'
     }
 
     stages {
         stage('Check Ollama Connection') {
             steps {
-                sh 'curl http://docker.internal'
+                // Verify Ollama API is reachable and returns the model list
+                sh "curl -s ${OLLAMA_URL}/api/tags"
             }
         }
 
