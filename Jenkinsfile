@@ -5,10 +5,17 @@ pipeline {
     environment {
         // Use Docker Desktop's host gateway to reach Ollama running on the host
         OLLAMA_URL = 'http://host.docker.internal:11434'
-        MODEL_NAME = 'qwen2.5-coder:7b'        
+        MODEL_NAME = 'gpt-oss:20b'        
     }
 
     stages {
+
+        stage('CleanWS') {
+            steps {
+                cleanWs()
+            }
+        }
+
         stage('Check Ollama Connection') {
             steps {
                 // Verify Ollama API is reachable and returns the model list
