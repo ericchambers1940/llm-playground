@@ -18,8 +18,7 @@ pipeline {
         stage('AI Playbook Review') {
             steps {
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    sh "python3 scripts/review_ansible.py playbooks/sample_playbook.yml
-"
+                    sh "python3 scripts/review_ansible.py playbooks/sample_playbook.yml"
                 }
             }
         }
