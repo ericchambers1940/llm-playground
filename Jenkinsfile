@@ -4,8 +4,10 @@ pipeline {
 
     environment {
         // Use Docker Desktop's host gateway to reach Ollama running on the host
+        /* These are hardcoded in the review_ansible.py script for now
         OLLAMA_URL = 'http://host.docker.internal:11434'
         MODEL_NAME = 'qwen2.5-coder:7b'
+        */
     }
 
     stages {
@@ -16,32 +18,10 @@ pipeline {
             }
         }
 
-        stage('Load Playbook') {
+        stage('AI Playbook Review') {
             steps {
-                script {
-                    // Read the playbook as plain text and expose it via an env var
-                    env.PLAYBOOK_FILE = readFile('playbooks/sample_playbook.yml')
-                }
-            }
-        }
-
-        stage('Run LLM Inference') {
-            steps {
-                script {
-                    def response = sh(
-                        script: """
-                            curl -s -X POST "${OLLAMA_URL}/api/chat" \
-                            -H "Content-Type: application/json" \
-                            -d '{
-                                "model": "${MODEL_NAME}",
-                                "prompt": "Review this Ansible playbook for idempotency and provide feedback: ${PLAYBOOK_FILE}",
-                                "stream": false
-                            }'
-                        """,
-                        returnStdout: true
-                    ).trim()
-                    
-                    echo "Ollama Response: ${response}"
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    sh "python3 scripts/review_ansible.py playbooks/sample_playbook.yml"
                 }
             }
         }
