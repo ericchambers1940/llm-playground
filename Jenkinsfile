@@ -29,7 +29,7 @@ pipeline {
                     # Build the JSON payload using jq
                     jq -cn \
                       --arg model "$MODEL_NAME" \
-                      --rawfile playbook playbooks/sample_playbook.yml \
+                      --rawfile playbook 'playbooks/sample_playbook.yml' \
                       '{
                         "model": $model,
                         "stream": false,
